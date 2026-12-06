@@ -22,7 +22,9 @@ def get_profile_by_nickname_router(
     current_user=Depends(get_current_user),
     db=Depends(get_db),
 ):
-    return profiles_services.get_profile_by_nickname_service(db, nickname, tagline)
+    return profiles_services.auth_profile_service(
+        db, current_user.id, nickname, tagline
+    )
 
 
 @profile_router.get("/me", status_code=200, response_model=List[ProfileResponse])

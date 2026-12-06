@@ -52,3 +52,32 @@ def test_delete_profile(client, token_headers):
         headers=token_headers,
     )
     assert response.status_code == 204
+
+
+def test_get_profile_from_another_user(client, token_headers):
+    data = {"nickname": "User", "tagline": "TEST"}
+    client.post("/profiles/", params=data, headers=token_headers)
+
+    client.post(
+        "/users/",
+        json={
+            "nickname": "Other User",
+            "email": "other@email.com",
+            "password": "password",
+        },
+    )
+    login = client.post(
+        "/login", data={"username": "Other User", "password": "password"}
+    )
+    other_headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    response = client.get("/profiles/User/TEST", headers=other_headers)
+    assert response.status_code == 404
+
+
+def test_get_profile_without_token(client, token_headers):
+    data = {"nickname": "User", "tagline": "TEST"}
+    client.post("/profiles/", params=data, headers=token_headers)
+
+    response = client.get("/profiles/User/TEST")
+    assert response.status_code == 401
